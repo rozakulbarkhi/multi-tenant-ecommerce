@@ -18,11 +18,13 @@ class Product extends Model
         'stock_quantity',
         'image',
         'category_id',
+        'is_active',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'stock_quantity' => 'integer',
+        'is_active' => 'boolean',
     ];
 
     /**
@@ -47,5 +49,29 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Scope a query to only include active products.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope a query to only include products that are in stock.
+     */
+    public function scopeInStock($query)
+    {
+        return $query->where('stock_quantity', '>', 0);
+    }
+
+    /**
+     * Check if the product is in stock.
+     */
+    public function isInStock(): bool
+    {
+        return $this->stock_quantity > 0;
     }
 }

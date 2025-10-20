@@ -1,4 +1,5 @@
 import { AppPageProps } from '@/types/index';
+import { Router, Page, createHeadManager } from '@inertiajs/vue3';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -22,5 +23,11 @@ declare module 'vue' {
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;
+        route: (name: string, params?: any, options?: any) => string;
     }
+}
+
+// Global route function
+declare global {
+    function route(name: string, params?: any, options?: any): string;
 }

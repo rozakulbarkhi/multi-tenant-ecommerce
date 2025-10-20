@@ -58,52 +58,45 @@ class SetupTenantDatabase extends Command
     private function setupTenant(Tenant $tenant): void
     {
         $this->info("Setting up tenant database for {$tenant->id}...");
-        
+
         try {
-            // Create the MySQL database if it doesn't exist
             $databaseName = "tenant{$tenant->id}";
-            
+
             try {
-                // Connect to MySQL without specifying a database
                 $connection = new \PDO(
                     "mysql:host=" . config('database.connections.mysql.host') . ";port=" . config('database.connections.mysql.port'),
                     config('database.connections.mysql.username'),
                     config('database.connections.mysql.password')
                 );
-                
-                // Create the database if it doesn't exist
+
                 $connection->exec("CREATE DATABASE IF NOT EXISTS `{$databaseName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
                 $this->info("Created/verified database: {$databaseName}");
-                
             } catch (\PDOException $e) {
                 $this->error("Failed to create database: " . $e->getMessage());
                 return;
             }
-            
+
             $this->info("Running migrations for tenant {$tenant->id}...");
-            
+
             tenancy()->initialize($tenant);
-            
-            // Run migrations
+
             $this->call('migrate', [
                 '--force' => true,
                 '--path' => database_path('migrations/tenant'),
                 '--realpath' => true,
             ]);
-            
-            // Run seeders
+
             $this->call('db:seed', [
                 '--class' => TenantUserSeeder::class,
                 '--force' => true,
             ]);
-            
+
             $this->call('db:seed', [
                 '--class' => \Database\Seeders\CategorySeeder::class,
                 '--force' => true,
             ]);
-            
+
             $this->info("✅ Successfully setup tenant {$tenant->id}");
-            
         } catch (\Exception $e) {
             $this->error("❌ Failed to setup tenant {$tenant->id}: " . $e->getMessage());
         } finally {

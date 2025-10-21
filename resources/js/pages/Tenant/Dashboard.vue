@@ -215,9 +215,9 @@
                         Quick Actions
                     </h2>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <Link
-                            :href="route('admin.users.index')"
-                            class="group relative rounded-lg bg-white p-6 shadow transition-shadow focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-inset hover:shadow-md"
+                        <button
+                            @click="showComingSoonAlert"
+                            class="group relative w-full rounded-lg bg-white p-6 text-left shadow transition-shadow focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-inset hover:shadow-md"
                         >
                             <div>
                                 <span
@@ -240,17 +240,13 @@
                             </div>
                             <div class="mt-8">
                                 <h3 class="text-lg font-medium text-gray-800">
-                                    <span
-                                        class="absolute inset-0"
-                                        aria-hidden="true"
-                                    ></span>
                                     Manage Users
                                 </h3>
                                 <p class="mt-2 text-sm text-gray-500">
                                     Add, edit, and manage user accounts
                                 </p>
                             </div>
-                        </Link>
+                        </button>
 
                         <Link
                             :href="route('admin.products.index')"
@@ -578,11 +574,15 @@
                 </div>
             </div>
         </main>
+        <NotificationContainer />
     </div>
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import NotificationContainer from '@/components/NotificationContainer.vue';
+import { useNotifications } from '@/composables/useNotifications';
+import { logout as logoutRoute } from '@/routes/tenant';
+import { Link, router } from '@inertiajs/vue3';
 
 interface Props {
     tenant: {
@@ -619,23 +619,19 @@ interface Props {
 
 defineProps<Props>();
 
+const { info, success } = useNotifications();
+
+const showComingSoonAlert = () => {
+    info('Coming Soon', 'This feature is not available yet.');
+};
+
 const logout = () => {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = route('tenant.logout');
+    success('Logout Successful', 'You have been logged out successfully.');
 
-    const csrfToken = document
-        .querySelector('meta[name="csrf-token"]')
-        ?.getAttribute('content');
-    if (csrfToken) {
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = '_token';
-        csrfInput.value = csrfToken;
-        form.appendChild(csrfInput);
-    }
-
-    document.body.appendChild(form);
-    form.submit();
+    setTimeout(() => {
+        router.visit(logoutRoute(), {
+            method: 'post',
+        });
+    }, 1000);
 };
 </script>

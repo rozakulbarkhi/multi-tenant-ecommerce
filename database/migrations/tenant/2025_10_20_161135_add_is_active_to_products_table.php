@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->boolean('is_active')->default(true)->after('category_id');
+            if (!Schema::hasColumn('products', 'is_active')) {
+                $table->boolean('is_active')->default(true)->after('category_id');
+            }
         });
     }
 

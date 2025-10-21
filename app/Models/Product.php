@@ -27,6 +27,10 @@ class Product extends Model
         'is_active' => 'boolean',
     ];
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     /**
      * Get the category that owns the product.
      */

@@ -33,6 +33,15 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     ];
 
     /**
+     * The model's default values for attributes.
+     *
+     * @var array
+     */
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
+    /**
      * Get the custom columns for the tenant.
      *
      * @return array
@@ -40,6 +49,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     public static function getCustomColumns(): array
     {
         return [
+            'id',
             'name',
             'description',
             'email',

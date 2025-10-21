@@ -19,6 +19,7 @@ test('order model can be created with required attributes', function () {
             'user_id' => $user->id,
             'total' => 199.99,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-001',
         ]);
 
         expect($order)->toBeInstanceOf(Order::class);
@@ -51,6 +52,7 @@ test('order model belongs to user', function () {
             'user_id' => $user->id,
             'total' => 99.99,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-002',
         ]);
 
         expect($order->user)->toBeInstanceOf(User::class);
@@ -93,6 +95,7 @@ test('order model has many order items', function () {
             'user_id' => $user->id,
             'total' => 1049.98,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-003',
         ]);
 
         $orderItem1 = OrderItem::create([
@@ -100,6 +103,7 @@ test('order model has many order items', function () {
             'product_id' => $product1->id,
             'quantity' => 1,
             'price' => 999.99,
+            'product_name' => 'Test Product 1',
         ]);
 
         $orderItem2 = OrderItem::create([
@@ -107,6 +111,7 @@ test('order model has many order items', function () {
             'product_id' => $product2->id,
             'quantity' => 1,
             'price' => 49.99,
+            'product_name' => 'Test Product 2',
         ]);
 
         expect($order->orderItems)->toHaveCount(2);
@@ -136,6 +141,7 @@ test('order model can be updated', function () {
             'user_id' => $user->id,
             'total' => 100.00,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-004',
         ]);
 
         $order->update([
@@ -163,6 +169,7 @@ test('order model has timestamps', function () {
             'user_id' => $user->id,
             'total' => 99.99,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-005',
         ]);
 
         $afterCreation = now()->addSecond();
@@ -200,6 +207,7 @@ test('order item model can be created with required attributes', function () {
             'user_id' => $user->id,
             'total' => 199.98,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-006',
         ]);
 
         $orderItem = OrderItem::create([
@@ -207,6 +215,7 @@ test('order item model can be created with required attributes', function () {
             'product_id' => $product->id,
             'quantity' => 2,
             'price' => 99.99,
+            'product_name' => 'Test Product',
         ]);
 
         expect($orderItem)->toBeInstanceOf(OrderItem::class);
@@ -254,6 +263,7 @@ test('order item model belongs to order', function () {
             'user_id' => $user->id,
             'total' => 99.99,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-007',
         ]);
 
         $orderItem = OrderItem::create([
@@ -261,6 +271,7 @@ test('order item model belongs to order', function () {
             'product_id' => $product->id,
             'quantity' => 1,
             'price' => 99.99,
+            'product_name' => 'Test Product',
         ]);
 
         expect($orderItem->order)->toBeInstanceOf(Order::class);
@@ -294,6 +305,7 @@ test('order item model belongs to product', function () {
             'user_id' => $user->id,
             'total' => 99.99,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-008',
         ]);
 
         $orderItem = OrderItem::create([
@@ -301,6 +313,7 @@ test('order item model belongs to product', function () {
             'product_id' => $product->id,
             'quantity' => 1,
             'price' => 99.99,
+            'product_name' => 'Test Product',
         ]);
 
         expect($orderItem->product)->toBeInstanceOf(Product::class);
@@ -343,6 +356,7 @@ test('order item model calculates subtotal correctly', function () {
             'user_id' => $user->id,
             'total' => 102.00,
             'status' => 'pending',
+            'order_number' => 'ORD-UNIT-009',
         ]);
 
         $orderItem = OrderItem::create([
@@ -350,6 +364,7 @@ test('order item model calculates subtotal correctly', function () {
             'product_id' => $product->id,
             'quantity' => 4,
             'price' => 25.50,
+            'product_name' => 'Test Product',
         ]);
 
         $subtotal = $orderItem->quantity * floatval($orderItem->price);

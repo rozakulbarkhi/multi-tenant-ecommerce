@@ -16,7 +16,7 @@ class DashboardTest extends TenantTestCase
             $response = $this->withHeaders([
                 'Host' => 'tenant1.test'
             ])->get('/dashboard');
-            
+
             $response->assertRedirect('/login');
         });
     }
@@ -37,7 +37,6 @@ class DashboardTest extends TenantTestCase
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->adminUser1);
 
-            // Create test data for tenant 1
             $category = Category::create([
                 'name' => 'Electronics',
                 'description' => 'Electronic products',
@@ -47,16 +46,16 @@ class DashboardTest extends TenantTestCase
                 'name' => 'Tenant 1 Product',
                 'description' => 'Product for tenant 1',
                 'price' => 100.00,
-                'stock' => 10,
+                'stock_quantity' => 10,
                 'category_id' => $category->id,
+                'is_active' => true,
             ]);
 
             $order = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-T1-ADMIN-001',
                 'total' => 100.00,
                 'status' => 'pending',
-                'shipping_address' => json_encode(['street' => '123 Test St']),
-                'billing_address' => json_encode(['street' => '123 Test St']),
             ]);
 
             $response = $this->get('/dashboard');
@@ -69,7 +68,6 @@ class DashboardTest extends TenantTestCase
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->customerUser1);
 
-            // Create test data
             $category = Category::create([
                 'name' => 'Electronics',
                 'description' => 'Electronic products',
@@ -79,16 +77,16 @@ class DashboardTest extends TenantTestCase
                 'name' => 'Customer Product',
                 'description' => 'Product for customer',
                 'price' => 50.00,
-                'stock' => 5,
+                'stock_quantity' => 5,
                 'category_id' => $category->id,
+                'is_active' => true,
             ]);
 
             $order = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-T1-CUST-001',
                 'total' => 50.00,
                 'status' => 'completed',
-                'shipping_address' => json_encode(['street' => '456 Customer St']),
-                'billing_address' => json_encode(['street' => '456 Customer St']),
             ]);
 
             $response = $this->get('/dashboard');
@@ -98,7 +96,7 @@ class DashboardTest extends TenantTestCase
 
     public function test_dashboard_data_is_isolated_between_tenants()
     {
-        // Create data in tenant 1
+
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->adminUser1);
 
@@ -111,12 +109,13 @@ class DashboardTest extends TenantTestCase
                 'name' => 'Tenant 1 Product',
                 'description' => 'Product for tenant 1',
                 'price' => 100.00,
-                'stock' => 10,
+                'stock_quantity' => 10,
                 'category_id' => $category1->id,
+                'is_active' => true,
             ]);
         });
 
-        // Create data in tenant 2
+
         $this->runInTenantContext($this->tenant2, function () {
             $this->actingAs($this->adminUser2);
 
@@ -129,12 +128,13 @@ class DashboardTest extends TenantTestCase
                 'name' => 'Tenant 2 Product',
                 'description' => 'Product for tenant 2',
                 'price' => 200.00,
-                'stock' => 20,
+                'stock_quantity' => 20,
                 'category_id' => $category2->id,
+                'is_active' => true,
             ]);
         });
 
-        // Verify tenant 1 only sees its data
+
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->adminUser1);
 
@@ -147,7 +147,7 @@ class DashboardTest extends TenantTestCase
             $this->assertEquals('Tenant 1 Category', $tenant1Categories->first()->name);
         });
 
-        // Verify tenant 2 only sees its data
+
         $this->runInTenantContext($this->tenant2, function () {
             $this->actingAs($this->adminUser2);
 
@@ -166,11 +166,11 @@ class DashboardTest extends TenantTestCase
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->adminUser1);
 
-            // Test admin can access products section
+
             $response = $this->get('/admin/products');
             $response->assertOk();
 
-            // Test admin can access orders section
+
             $response = $this->get('/admin/orders');
             $response->assertOk();
         });
@@ -181,11 +181,11 @@ class DashboardTest extends TenantTestCase
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->customerUser1);
 
-            // Test customer cannot access admin products
+
             $response = $this->get('/admin/products');
             $response->assertForbidden();
 
-            // Test customer cannot access admin orders
+
             $response = $this->get('/admin/orders');
             $response->assertForbidden();
         });
@@ -198,8 +198,7 @@ class DashboardTest extends TenantTestCase
 
             $response = $this->get('/dashboard');
             $response->assertOk();
-            
-            // Should show tenant 1 specific information
+
             $response->assertSee($this->tenant1->name);
         });
 
@@ -208,8 +207,7 @@ class DashboardTest extends TenantTestCase
 
             $response = $this->get('/dashboard');
             $response->assertOk();
-            
-            // Should show tenant 2 specific information
+
             $response->assertSee($this->tenant2->name);
         });
     }
@@ -219,31 +217,28 @@ class DashboardTest extends TenantTestCase
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->adminUser1);
 
-            // Create a category
             $category = Category::create([
                 'name' => 'Performance Test Category',
                 'description' => 'Category for performance testing',
             ]);
 
-            // Create multiple products
             for ($i = 1; $i <= 50; $i++) {
                 Product::create([
                     'name' => "Performance Product {$i}",
                     'description' => "Product {$i} for performance testing",
                     'price' => rand(10, 1000),
-                    'stock' => rand(1, 100),
+                    'stock_quantity' => rand(1, 100),
                     'category_id' => $category->id,
+                    'is_active' => true,
                 ]);
             }
 
-            // Create multiple orders
             for ($i = 1; $i <= 20; $i++) {
                 Order::create([
                     'user_id' => $this->customerUser1->id,
+                    'order_number' => "ORD-T1-PERF-{$i}",
                     'total' => rand(50, 500),
                     'status' => 'completed',
-                    'shipping_address' => json_encode(['street' => "Street {$i}"]),
-                    'billing_address' => json_encode(['street' => "Street {$i}"]),
                 ]);
             }
 
@@ -252,8 +247,7 @@ class DashboardTest extends TenantTestCase
             $endTime = microtime(true);
 
             $response->assertOk();
-            
-            // Dashboard should load within reasonable time (less than 2 seconds)
+
             $loadTime = $endTime - $startTime;
             $this->assertLessThan(2.0, $loadTime, 'Dashboard took too long to load');
         });

@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 abstract class TenantTestCase extends TestCase
@@ -23,6 +24,16 @@ abstract class TenantTestCase extends TestCase
     {
         parent::setUp();
 
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
+        DB::disconnect();
+
+        DB::connection('central')->setPdo(null);
+
         $this->setupTenants();
         $this->setupTenantUsers();
     }
@@ -32,7 +43,16 @@ abstract class TenantTestCase extends TestCase
      */
     protected function setupTenants(): void
     {
-        // Create first tenant
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
+        DB::disconnect();
+
+        DB::connection('central')->setPdo(null);
+
         $this->tenant1 = Tenant::create([
             'id' => 'test-tenant-1',
             'name' => 'Test Tenant 1',
@@ -45,7 +65,6 @@ abstract class TenantTestCase extends TestCase
             'domain' => 'tenant1.test',
         ]);
 
-        // Create second tenant
         $this->tenant2 = Tenant::create([
             'id' => 'test-tenant-2',
             'name' => 'Test Tenant 2',
@@ -58,7 +77,8 @@ abstract class TenantTestCase extends TestCase
             'domain' => 'tenant2.test',
         ]);
 
-        // Run migrations for both tenants
+        DB::disconnect();
+
         $this->runTenantMigrations($this->tenant1);
         $this->runTenantMigrations($this->tenant2);
     }
@@ -68,7 +88,17 @@ abstract class TenantTestCase extends TestCase
      */
     protected function runTenantMigrations(Tenant $tenant): void
     {
+        DB::disconnect();
+
         tenancy()->initialize($tenant);
+
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
+        DB::connection()->setPdo(null);
 
         $this->artisan('migrate', [
             '--path' => 'database/migrations/tenant',
@@ -77,6 +107,10 @@ abstract class TenantTestCase extends TestCase
         ]);
 
         tenancy()->end();
+
+        DB::disconnect();
+        DB::reconnect('central');
+        DB::connection('central')->setPdo(null);
     }
 
     /**
@@ -84,8 +118,15 @@ abstract class TenantTestCase extends TestCase
      */
     protected function setupTenantUsers(): void
     {
-        // Setup users for tenant 1
         tenancy()->initialize($this->tenant1);
+
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
+        DB::connection()->setPdo(null);
 
         $this->adminUser1 = User::create([
             'name' => 'Admin User 1',
@@ -105,8 +146,15 @@ abstract class TenantTestCase extends TestCase
 
         tenancy()->end();
 
-        // Setup users for tenant 2
         tenancy()->initialize($this->tenant2);
+
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
+        DB::connection()->setPdo(null);
 
         $this->adminUser2 = User::create([
             'name' => 'Admin User 2',
@@ -148,12 +196,10 @@ abstract class TenantTestCase extends TestCase
      */
     protected function assertDataExistsOnlyInTenant(Tenant $tenant, string $table, array $conditions): void
     {
-        // Check data exists in the specified tenant
         $this->initializeTenancy($tenant);
         $this->assertDatabaseHas($table, $conditions);
         $this->endTenancy();
 
-        // Check data doesn't exist in other tenants
         $otherTenant = $tenant->id === $this->tenant1->id ? $this->tenant2 : $this->tenant1;
         $this->initializeTenancy($otherTenant);
         $this->assertDatabaseMissing($table, $conditions);
@@ -178,7 +224,7 @@ abstract class TenantTestCase extends TestCase
     protected function runInTenantContext(Tenant $tenant, \Closure $callback)
     {
         tenancy()->initialize($tenant);
-        
+
         try {
             return $callback();
         } finally {
@@ -188,13 +234,28 @@ abstract class TenantTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        // Clean up tenant databases
+        try {
+            DB::statement("SET SESSION sql_mode=''");
+            DB::statement("SET SESSION max_prepared_stmt_count=0");
+        } catch (\Exception $e) {
+        }
+
         if (isset($this->tenant1)) {
-            $this->tenant1->delete();
+            try {
+                DB::disconnect();
+                $this->tenant1->delete();
+            } catch (\Exception $e) {
+                Log::warning('Tenant cleanup error: ' . $e->getMessage());
+            }
         }
 
         if (isset($this->tenant2)) {
-            $this->tenant2->delete();
+            try {
+                DB::disconnect();
+                $this->tenant2->delete();
+            } catch (\Exception $e) {
+                Log::warning('Tenant cleanup error: ' . $e->getMessage());
+            }
         }
 
         parent::tearDown();

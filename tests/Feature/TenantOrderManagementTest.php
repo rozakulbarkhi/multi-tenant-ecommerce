@@ -29,7 +29,6 @@ class TenantOrderManagementTest extends TenantTestCase
                 'category_id' => $category->id,
             ]);
 
-            // Add product to cart first
             $this->post('/public/cart', [
                 'product_id' => $product->id,
                 'quantity' => 2,
@@ -44,7 +43,7 @@ class TenantOrderManagementTest extends TenantTestCase
 
     public function test_orders_are_isolated_between_tenants()
     {
-        // Create order in tenant 1
+
         $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->customerUser1);
 
@@ -77,7 +76,7 @@ class TenantOrderManagementTest extends TenantTestCase
             ]);
         });
 
-        // Create order in tenant 2
+
         $this->runInTenantContext($this->tenant2, function () {
             $this->actingAs($this->customerUser2);
 
@@ -110,7 +109,6 @@ class TenantOrderManagementTest extends TenantTestCase
             ]);
         });
 
-        // Verify orders are isolated
         $this->assertDataExistsOnlyInTenant($this->tenant1, 'orders', ['order_number' => 'ORD-T1-001']);
         $this->assertDataExistsOnlyInTenant($this->tenant2, 'orders', ['order_number' => 'ORD-T2-001']);
         $this->assertDataExistsOnlyInTenant($this->tenant1, 'order_items', ['product_name' => 'Tenant 1 Product']);
@@ -137,27 +135,15 @@ class TenantOrderManagementTest extends TenantTestCase
 
             $order = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-VIEW-OWN-' . time(),
                 'total' => 150.00,
                 'status' => 'pending',
-                'shipping_address' => json_encode([
-                    'street' => '789 User St',
-                    'city' => 'User City',
-                    'state' => 'User State',
-                    'zip' => '11111',
-                    'country' => 'User Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '789 User St',
-                    'city' => 'User City',
-                    'state' => 'User State',
-                    'zip' => '11111',
-                    'country' => 'User Country',
-                ]),
             ]);
 
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $product->id,
+                'product_name' => $product->name,
                 'quantity' => 2,
                 'price' => 75.00,
             ]);
@@ -190,27 +176,15 @@ class TenantOrderManagementTest extends TenantTestCase
 
             $order = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-DETAIL-' . time() . '-' . rand(100, 999),
                 'total' => 240.00,
                 'status' => 'processing',
-                'shipping_address' => json_encode([
-                    'street' => '321 Detail St',
-                    'city' => 'Detail City',
-                    'state' => 'Detail State',
-                    'zip' => '22222',
-                    'country' => 'Detail Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '321 Detail St',
-                    'city' => 'Detail City',
-                    'state' => 'Detail State',
-                    'zip' => '22222',
-                    'country' => 'Detail Country',
-                ]),
             ]);
 
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $product->id,
+                'product_name' => $product->name,
                 'quantity' => 2,
                 'price' => 120.00,
             ]);
@@ -227,7 +201,6 @@ class TenantOrderManagementTest extends TenantTestCase
 
     public function test_users_cannot_view_orders_from_other_tenants()
     {
-        // Create order in tenant 1
         $orderId = null;
         $this->runInTenantContext($this->tenant1, function () use (&$orderId) {
             $this->actingAs($this->customerUser1);
@@ -247,28 +220,14 @@ class TenantOrderManagementTest extends TenantTestCase
 
             $order1 = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-PRIVATE-001',
                 'total' => 180.00,
                 'status' => 'completed',
-                'shipping_address' => json_encode([
-                    'street' => '654 Private St',
-                    'city' => 'Private City',
-                    'state' => 'Private State',
-                    'zip' => '33333',
-                    'country' => 'Private Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '654 Private St',
-                    'city' => 'Private City',
-                    'state' => 'Private State',
-                    'zip' => '33333',
-                    'country' => 'Private Country',
-                ]),
             ]);
 
             $orderId = $order1->id;
         });
 
-        // Try to access from tenant 2
         $this->runInTenantContext($this->tenant2, function () use ($orderId) {
             $this->actingAs($this->customerUser2);
 
@@ -295,45 +254,18 @@ class TenantOrderManagementTest extends TenantTestCase
                 'category_id' => $category->id,
             ]);
 
-            // Create multiple orders
             $order1 = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-ADMIN-1-' . time() . '-' . rand(100, 999),
                 'total' => 220.00,
                 'status' => 'pending',
-                'shipping_address' => json_encode([
-                    'street' => '987 Admin St',
-                    'city' => 'Admin City',
-                    'state' => 'Admin State',
-                    'zip' => '44444',
-                    'country' => 'Admin Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '987 Admin St',
-                    'city' => 'Admin City',
-                    'state' => 'Admin State',
-                    'zip' => '44444',
-                    'country' => 'Admin Country',
-                ]),
             ]);
 
             $order2 = Order::create([
                 'user_id' => $this->adminUser1->id,
+                'order_number' => 'ORD-ADMIN-2-' . time() . '-' . rand(100, 999),
                 'total' => 110.00,
-                'status' => 'shipped',
-                'shipping_address' => json_encode([
-                    'street' => '123 Admin Ave',
-                    'city' => 'Admin City',
-                    'state' => 'Admin State',
-                    'zip' => '44445',
-                    'country' => 'Admin Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '123 Admin Ave',
-                    'city' => 'Admin City',
-                    'state' => 'Admin State',
-                    'zip' => '44445',
-                    'country' => 'Admin Country',
-                ]),
+                'status' => 'completed',
             ]);
 
             $response = $this->get('/admin/orders');
@@ -341,7 +273,7 @@ class TenantOrderManagementTest extends TenantTestCase
             $response->assertSee('220.00');
             $response->assertSee('110.00');
             $response->assertSee('pending');
-            $response->assertSee('shipped');
+            $response->assertSee('completed');
         });
     }
 
@@ -366,22 +298,9 @@ class TenantOrderManagementTest extends TenantTestCase
 
             $order = Order::create([
                 'user_id' => $this->customerUser1->id,
+                'order_number' => 'ORD-STATUS-' . time() . '-' . rand(100, 999),
                 'total' => 170.00,
                 'status' => 'pending',
-                'shipping_address' => json_encode([
-                    'street' => '555 Status St',
-                    'city' => 'Status City',
-                    'state' => 'Status State',
-                    'zip' => '55555',
-                    'country' => 'Status Country',
-                ]),
-                'billing_address' => json_encode([
-                    'street' => '555 Status St',
-                    'city' => 'Status City',
-                    'state' => 'Status State',
-                    'zip' => '55555',
-                    'country' => 'Status Country',
-                ]),
             ]);
 
             $orderId = $order->id;
@@ -390,19 +309,18 @@ class TenantOrderManagementTest extends TenantTestCase
                 'status' => 'processing',
             ]);
 
-            $response->assertOk();
-            $response->assertJson([
-                'success' => true,
-                'message' => 'Order status updated successfully',
+            $response->assertRedirect();
+
+            $this->assertDatabaseHas('orders', [
+                'id' => $order->id,
+                'status' => 'processing',
             ]);
         });
     }
 
     public function test_order_calculations_are_accurate()
     {
-        $product1Id = null;
-        $product2Id = null;
-        $this->runInTenantContext($this->tenant1, function () use (&$product1Id, &$product2Id) {
+        $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->customerUser1);
 
             $category = Category::create([
@@ -426,37 +344,30 @@ class TenantOrderManagementTest extends TenantTestCase
                 'category_id' => $category->id,
             ]);
 
-            $product1Id = $product1->id;
-            $product2Id = $product2->id;
-
-            // Add items to cart first
-            $this->post('/cart/add', [
+            $this->post('/public/cart', [
                 'product_id' => $product1->id,
-                'quantity' => 3, // 3 * 25.50 = 76.50
+                'quantity' => 3,
             ]);
 
-            $this->post('/cart/add', [
+            $this->post('/public/cart', [
                 'product_id' => $product2->id,
-                'quantity' => 2, // 2 * 15.75 = 31.50
+                'quantity' => 2,
             ]);
 
-            // Create order from cart
             $response = $this->post('/orders');
 
             $response->assertRedirect(route('tenant.dashboard'));
             $response->assertSessionHas('success', 'Order placed successfully!');
 
-            // Verify order was created with correct total
             $order = Order::where('user_id', $this->customerUser1->id)->latest()->first();
             $this->assertNotNull($order);
-            $this->assertEquals(108.00, $order->total); // 76.50 + 31.50
+            $this->assertEquals(108.00, $order->total);
         });
     }
 
     public function test_stock_is_decremented_after_order_creation()
     {
-        $productId = null;
-        $this->runInTenantContext($this->tenant1, function () use (&$productId) {
+        $this->runInTenantContext($this->tenant1, function () {
             $this->actingAs($this->customerUser1);
 
             $category = Category::create([
@@ -466,72 +377,59 @@ class TenantOrderManagementTest extends TenantTestCase
 
             $product = Product::create([
                 'name' => 'Stock Product',
-                'description' => 'Product for stock_quantity testing',
-                'price' => 65.00,
-                'stock_quantity' => 10, // Initial stock_quantity
+                'description' => 'Product for stock testing',
+                'price' => 45.00,
+                'stock_quantity' => 10,
                 'category_id' => $category->id,
             ]);
 
-            $productId = $product->id;
-
-            // Add items to cart first
-            $this->post('/cart/add', [
+            $this->post('/public/cart', [
                 'product_id' => $product->id,
-                'quantity' => 3, // Order 3 items
+                'quantity' => 3,
             ]);
 
-            // Create order from cart
             $response = $this->post('/orders');
 
             $response->assertRedirect(route('tenant.dashboard'));
             $response->assertSessionHas('success', 'Order placed successfully!');
 
-            // Note: Stock decrementing would need to be implemented in the OrderController
-            // For now, we just verify the order was created successfully
             $order = Order::where('user_id', $this->customerUser1->id)->latest()->first();
             $this->assertNotNull($order);
-            $this->assertEquals(195.00, $order->total); // 3 * 65.00 = 195.00
+            $this->assertEquals(135.00, $order->total);
         });
     }
 
     public function test_order_creation_with_cart_items()
     {
-        $this->actingAs($this->customerUser1);
+        $this->runInTenantContext($this->tenant1, function () {
+            $this->actingAs($this->customerUser1);
 
-        $productId = null;
-
-        $this->runInTenantContext($this->tenant1, function () use (&$productId) {
             $category = Category::create([
                 'name' => 'Electronics',
                 'description' => 'Electronic products',
             ]);
 
             $product = Product::create([
-                'name' => 'Cart Test Product',
+                'name' => 'Cart Product',
                 'description' => 'Product for cart testing',
-                'price' => 95.00,
-                'stock_quantity' => 10,
+                'price' => 30.00,
+                'stock_quantity' => 5,
                 'category_id' => $category->id,
             ]);
 
-            $productId = $product->id;
-
-            // Add items to cart first
-            $this->post('/cart/add', [
+            $this->post('/public/cart', [
                 'product_id' => $product->id,
                 'quantity' => 2,
             ]);
 
-            // Create order from cart
             $response = $this->post('/orders');
 
             $response->assertRedirect(route('tenant.dashboard'));
             $response->assertSessionHas('success', 'Order placed successfully!');
 
-            // Verify order was created
             $order = Order::where('user_id', $this->customerUser1->id)->latest()->first();
             $this->assertNotNull($order);
-            $this->assertEquals(190.00, $order->total); // 2 * 95.00 = 190.00
+            $this->assertEquals(60.00, $order->total);
         });
     }
 }

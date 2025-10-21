@@ -13,11 +13,17 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
+        'order_number',
         'total',
+        'status',
     ];
 
     protected $casts = [
         'total' => 'decimal:2',
+    ];
+
+    protected $attributes = [
+        'status' => 'pending',
     ];
 
     /**

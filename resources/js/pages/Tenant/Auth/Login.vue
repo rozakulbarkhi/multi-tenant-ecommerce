@@ -132,6 +132,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { store } from '@/routes/tenant/login';
+import { useNotifications } from '@/composables/useNotifications';
 
 interface Props {
     tenant: {
@@ -143,6 +144,8 @@ interface Props {
 
 defineProps<Props>();
 
+const { success, error } = useNotifications();
+
 const form = useForm({
     email: '',
     password: '',
@@ -151,6 +154,12 @@ const form = useForm({
 
 const submit = () => {
     form.post(store.url(), {
+        onSuccess: () => {
+            success('Login successful! Welcome back.');
+        },
+        onError: () => {
+            error('Login failed. Please check your credentials and try again.');
+        },
         onFinish: () => form.reset('password'),
     });
 };

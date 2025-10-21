@@ -198,6 +198,7 @@
 <script setup lang="ts">
 import { store } from '@/routes/tenant/register';
 import { Link, useForm } from '@inertiajs/vue3';
+import { useNotifications } from '@/composables/useNotifications';
 
 interface Props {
     tenant: {
@@ -209,6 +210,8 @@ interface Props {
 
 defineProps<Props>();
 
+const { success, error } = useNotifications();
+
 const form = useForm({
     name: '',
     email: '',
@@ -218,6 +221,13 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(store.url());
+    form.post(store.url(), {
+        onSuccess: () => {
+            success('Account created successfully! Welcome to the platform.');
+        },
+        onError: () => {
+            error('Registration failed. Please check your information and try again.');
+        },
+    });
 };
 </script>

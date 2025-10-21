@@ -132,6 +132,22 @@
 
                     <div class="mt-6">
                         <label
+                            for="is_active"
+                            class="block text-sm font-medium text-gray-700"
+                            >Status</label
+                        >
+                        <select
+                            id="is_active"
+                            v-model="form.is_active"
+                            class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
+                        >
+                            <option :value="true">Active</option>
+                            <option :value="false">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-6">
+                        <label
                             for="description"
                             class="block text-sm font-medium text-gray-700"
                             >Description</label
@@ -268,7 +284,7 @@
                     </a>
                     <a
                         v-else
-                        :href="route('admin.products')"
+                        :href="route('admin.products.index')"
                         class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
                     >
                         Cancel
@@ -287,6 +303,7 @@
 </template>
 
 <script lang="ts">
+import { useNotifications } from '@/composables/useNotifications';
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -307,12 +324,14 @@ export default {
     },
     setup(props) {
         const processing = ref(false);
+        const { success, error } = useNotifications();
 
         const form = ref({
             name: props.product.name || '',
             description: props.product.description || '',
             price: props.product.price || 0,
             stock_quantity: props.product.stock_quantity || 0,
+            is_active: props.product.is_active || true,
             category_id: props.product.category_id || '',
             image: props.product.image || '',
             remove_image: false,
@@ -329,6 +348,18 @@ export default {
                 {
                     onFinish: () => {
                         processing.value = false;
+                    },
+                    onSuccess: () => {
+                        success(
+                            'Product Updated',
+                            'Product updated successfully!',
+                        );
+                    },
+                    onError: () => {
+                        error(
+                            'Update Failed',
+                            'Failed to update product. Please check the form and try again.',
+                        );
                     },
                 },
             );

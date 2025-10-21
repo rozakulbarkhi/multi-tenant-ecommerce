@@ -72,6 +72,11 @@
                             <th
                                 class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
                             >
+                                Status
+                            </th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                            >
                                 Actions
                             </th>
                         </tr>
@@ -142,6 +147,21 @@
                                 >
                                     {{ product.stock_quantity }}
                                 </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-900">
+                                <Badge
+                                    :variant="
+                                        product.is_active
+                                            ? 'secondary'
+                                            : 'destructive'
+                                    "
+                                >
+                                    {{
+                                        product.is_active
+                                            ? 'Active'
+                                            : 'Inactive'
+                                    }}
+                                </Badge>
                             </td>
                             <td class="space-x-2 px-6 py-4 text-sm font-medium">
                                 <a
@@ -288,10 +308,14 @@
                 </div>
             </div>
         </div>
+        <NotificationContainer />
     </div>
 </template>
 
 <script lang="ts">
+import NotificationContainer from '@/components/NotificationContainer.vue';
+import Badge from '@/components/ui/badge/Badge.vue';
+import { useNotifications } from '@/composables/useNotifications';
 import { router } from '@inertiajs/vue3';
 
 interface Category {
@@ -306,22 +330,44 @@ interface Product {
     stock_quantity: number;
     image?: string;
     category?: Category;
+    is_active: boolean;
 }
 
 export default {
+    components: {
+        NotificationContainer,
+        Badge,
+    },
     props: {
         products: Object,
     },
     setup() {
+        const { success, error } = useNotifications();
+
         const deleteProduct = (product: Product) => {
             if (!product.id) {
-                alert('Cannot delete product: Invalid product ID');
+                error(
+                    'Delete Failed',
+                    'Cannot delete product: Invalid product ID',
+                );
                 return;
             }
             if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
                 router.delete(route('admin.products.destroy', product.id), {
                     preserveState: true,
                     preserveScroll: true,
+                    onSuccess: () => {
+                        success(
+                            'Product Deleted',
+                            `"${product.name}" has been deleted successfully.`,
+                        );
+                    },
+                    onError: () => {
+                        error(
+                            'Delete Failed',
+                            `Failed to delete "${product.name}". Please try again.`,
+                        );
+                    },
                 });
             }
         };

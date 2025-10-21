@@ -48,6 +48,7 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'stock_quantity' => 'required|integer|min:0',
             'image' => 'nullable|url|max:255',
+            'is_active' => 'required|boolean',
         ]);
 
         Product::create([
@@ -57,6 +58,7 @@ class ProductController extends Controller
             'category_id' => $request->category_id,
             'stock_quantity' => $request->stock_quantity,
             'image' => $request->image,
+            'is_active' => $request->is_active,
         ]);
 
         return redirect()->route('admin.products.index')
@@ -101,6 +103,7 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'stock_quantity' => 'required|integer|min:0',
             'image' => 'nullable|url|max:255',
+            'is_active' => 'required|boolean',
         ]);
 
         $product->update([
@@ -110,6 +113,7 @@ class ProductController extends Controller
             'category_id' => $request->category_id,
             'stock_quantity' => $request->stock_quantity,
             'image' => $request->image,
+            'is_active' => $request->is_active,
         ]);
 
         return redirect()->route('admin.products.index')

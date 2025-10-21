@@ -113,6 +113,26 @@
                                     }}
                                 </dd>
                             </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500">
+                                    Status
+                                </dt>
+                                <dd class="mt-1 text-sm text-gray-900">
+                                    <Badge
+                                        :variant="
+                                            product.is_active
+                                                ? 'secondary'
+                                                : 'destructive'
+                                        "
+                                    >
+                                        {{
+                                            product.is_active
+                                                ? 'Active'
+                                                : 'Inactive'
+                                        }}
+                                    </Badge>
+                                </dd>
+                            </div>
                         </dl>
                     </div>
 
@@ -200,7 +220,12 @@
 </template>
 
 <script lang="ts">
+import Badge from '@/components/ui/badge/Badge.vue';
+
 export default {
+    components: {
+        Badge,
+    },
     props: {
         product: {
             type: Object,

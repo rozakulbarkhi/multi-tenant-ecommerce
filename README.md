@@ -82,6 +82,29 @@ php artisan key:generate
 php artisan migrate
 ```
 
+### Step 5.1: Seed Sample Data
+```bash
+# Seed central database (optional)
+php artisan db:seed
+```
+
+- To seed tenant databases for all tenants:
+```bash
+php artisan tenants:seed
+```
+- Or setup and seed all tenants (migrations + seeders):
+```bash
+php artisan tenant:setup
+```
+- Seed a specific tenant by ID:
+```bash
+php artisan tenant:setup <tenant_id>
+```
+
+> Notes:
+> - Tenant seeding uses `DatabaseSeeder`, which calls tenant seeders when tenancy is initialized.
+> - Default seeded tenant users: `admin@<tenant-id>.test` and `customer@<tenant-id>.test` with password `password`.
+> - Seeding also creates sample categories and products.
 ### Step 6: Build Frontend Assets
 ```bash
 # Build for production
@@ -102,15 +125,26 @@ Your application will be available at `http://localhost:8000`
 
 ### Creating Your First Tenant Store
 
-1. **Create a tenant** (this creates a new store):
-   ```bash
-   php artisan tenants:create "My Store" mystore.localhost
-   ```
+You can create a tenant store in two ways:
 
-2. **The system will automatically**:
-   - Create a new database for this tenant
-   - Set up the domain mapping
-   - Run tenant-specific migrations
+#### Option 1: Using Command Line (Recommended)
+```bash
+# Create a new tenant
+php artisan tenants:create "My Store" mystore.localhost
+
+# Set up the tenant database (migrations and seeding)
+php artisan tenant:setup <tenant_id>
+```
+
+#### Option 2: Using Web Interface
+1. Start the application: `php artisan serve`
+2. Visit `http://localhost:8000`
+3. Use the tenant registration form to create a new store
+
+**The system will automatically**:
+- Create a new database for this tenant
+- Set up the domain mapping
+- Generate a unique tenant ID
 
 ### Accessing Tenant Stores
 

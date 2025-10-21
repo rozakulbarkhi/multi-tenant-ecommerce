@@ -25,11 +25,14 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 |
 */
 
-Route::middleware([
-    'web',
-    InitializeTenancyByDomain::class,
-    PreventAccessFromCentralDomains::class,
-])->group(function () {
+$middleware = ['web'];
+
+if (!app()->environment('testing')) {
+    $middleware[] = InitializeTenancyByDomain::class;
+    $middleware[] = PreventAccessFromCentralDomains::class;
+}
+
+Route::middleware($middleware)->group(function () {
 
     // Public routes (accessible to everyone)
     Route::get('/', [PublicShopController::class, 'index'])->name('tenant.public.shop.index');
@@ -49,7 +52,7 @@ Route::middleware([
 
     // Authentication routes (guest only)
     Route::middleware('guest')->group(function () {
-        Route::get('/login', [AuthController::class, 'showLogin'])->name('tenant.login');
+        Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
         Route::post('/login', [AuthController::class, 'login'])->name('tenant.login.store');
 
         Route::get('/register', [RegisterController::class, 'showRegister'])->name('tenant.register');

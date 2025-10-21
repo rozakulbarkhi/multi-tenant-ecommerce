@@ -11,9 +11,11 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(Tests\TenantTestCase::class)
     ->in('Feature');
+
+pest()->extend(Tests\TenantTestCase::class)
+    ->in('Unit');
 
 /*
 |--------------------------------------------------------------------------

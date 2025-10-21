@@ -17,11 +17,29 @@ class PublicCartController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => 'required|integer',
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
+        $product = Product::find($request->product_id);
+        
+        if (!$product) {
+            return back()->withErrors([
+                'product_id' => 'The selected product does not exist.'
+            ]);
+        }
+
+        if ($product->stock_quantity <= 0) {
+            return back()->withErrors([
+                'product_id' => 'This product is currently out of stock.'
+            ]);
+        }
+
+        if ($request->quantity > $product->stock_quantity) {
+            return back()->withErrors([
+                'quantity' => 'Only ' . $product->stock_quantity . ' items available in stock.'
+            ]);
+        }
 
         $cart = Session::get('guest_cart', []);
 
@@ -59,9 +77,28 @@ class PublicCartController extends Controller
      */
     public function view()
     {
+        $cart = Session::get('guest_cart', []);
+        $cartItems = [];
+        $total = 0;
+
+        foreach ($cart as $item) {
+            $product = Product::find($item['product_id']);
+            if ($product) {
+                $cartItems[] = [
+                    'id' => $item['product_id'],
+                    'product' => $product,
+                    'quantity' => $item['quantity'],
+                    'price' => $item['price'],
+                ];
+                $total += $item['quantity'] * $item['price'];
+            }
+        }
+
         return Inertia::render('Public/Cart/Index', [
             'tenant' => tenant(),
             'isAuthenticated' => Auth::check(),
+            'cartItems' => $cartItems,
+            'total' => $total,
         ]);
     }
 

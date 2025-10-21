@@ -43,6 +43,7 @@ Route::middleware($middleware)->group(function () {
 
     // Public cart routes (for guest users)
     Route::get('/cart', [PublicCartController::class, 'view'])->name('tenant.public.cart.view');
+    Route::post('/cart/add', [PublicCartController::class, 'store'])->name('tenant.cart.add');
     Route::post('/public/cart', [PublicCartController::class, 'store'])->name('tenant.public.cart.store');
     Route::get('/public/cart', [PublicCartController::class, 'index'])->name('tenant.public.cart.index');
     Route::get('/public/cart/count', [PublicCartController::class, 'count'])->name('tenant.public.cart.count');

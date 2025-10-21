@@ -26,6 +26,7 @@ return new class extends Migration
             $table->integer('stock_quantity')->default(0);
             $table->string('image')->nullable();
             $table->foreignId('category_id')->nullable()->constrained()->onDelete('set null');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

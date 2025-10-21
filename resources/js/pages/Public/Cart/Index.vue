@@ -339,12 +339,14 @@ interface Props {
         description?: string;
     };
     isAuthenticated: boolean;
+    cartItems?: CartItem[];
+    total?: number;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
-const cartItems = ref<CartItem[]>([]);
-const total = ref(0);
+const cartItems = ref<CartItem[]>(props.cartItems || []);
+const total = ref(props.total || 0);
 
 const fetchCartItems = async () => {
     try {
@@ -358,6 +360,9 @@ const fetchCartItems = async () => {
 };
 
 onMounted(() => {
-    fetchCartItems();
+    // Only fetch if data wasn't provided server-side
+    if (!props.cartItems) {
+        fetchCartItems();
+    }
 });
 </script>

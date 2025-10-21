@@ -266,12 +266,40 @@
                 </div>
             </div>
         </div>
+
+        <!-- Floating Cart Button -->
+        <div class="fixed right-6 bottom-6 z-50">
+            <Link
+                :href="route('tenant.public.cart.view')"
+                class="relative inline-flex items-center rounded-full bg-indigo-600 p-3 text-white shadow-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
+            >
+                <svg
+                    class="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"
+                    />
+                </svg>
+                <span
+                    v-if="cartCount > 0"
+                    class="absolute -top-2 -right-2 inline-flex items-center justify-center rounded-full bg-red-500 px-2 py-1 text-xs leading-none font-bold text-white"
+                >
+                    {{ cartCount }}
+                </span>
+            </Link>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 defineProps<{
     products: any;
@@ -284,6 +312,17 @@ const searchQuery = ref('');
 const selectedCategory = ref('');
 const sortBy = ref('name');
 const isAddingToCart = ref(false);
+const cartCount = ref(0);
+
+const fetchCartCount = async () => {
+    try {
+        const response = await fetch(route('tenant.public.cart.count'));
+        const data = await response.json();
+        cartCount.value = data.count;
+    } catch (error) {
+        console.error('Error fetching cart count:', error);
+    }
+};
 
 const applyFilters = () => {
     const params: any = {};
@@ -304,7 +343,7 @@ const applyFilters = () => {
         params.order = order;
     }
 
-    router.get(route('tenant.shop'), params, {
+    router.get(route('tenant.shop.index'), params, {
         preserveState: true,
         preserveScroll: true,
     });
@@ -314,17 +353,28 @@ const addToCart = (productId: number) => {
     isAddingToCart.value = true;
 
     router.post(
-        route('tenant.cart.store'),
+        route('tenant.public.cart.store'),
         {
             product_id: productId,
             quantity: 1,
         },
         {
             preserveScroll: true,
+            onSuccess: () => {
+                fetchCartCount();
+                window.dispatchEvent(new CustomEvent('cart-updated'));
+            },
+            onError: (errors) => {
+                console.error('Error adding to cart:', errors);
+            },
             onFinish: () => {
                 isAddingToCart.value = false;
             },
         },
     );
 };
+
+onMounted(() => {
+    fetchCartCount();
+});
 </script>

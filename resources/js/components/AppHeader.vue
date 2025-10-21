@@ -33,9 +33,9 @@ import { getInitials } from '@/composables/useInitials';
 import { toUrl, urlIsActive } from '@/lib/utils';
 import { dashboard } from '@/routes/tenant';
 import type { BreadcrumbItem, NavItem } from '@/types';
-import { InertiaLinkProps, Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { InertiaLinkProps, Link, router, usePage } from '@inertiajs/vue3';
+import { LayoutGrid, Menu, Search, ShoppingCart } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 
 interface Props {
     breadcrumbs?: BreadcrumbItem[];
@@ -47,6 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
+const cartCount = ref(0);
 
 const isCurrentRoute = computed(
     () => (url: NonNullable<InertiaLinkProps['href']>) =>
@@ -68,18 +69,29 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const rightNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
-    },
-];
+const fetchCartCount = async () => {
+    try {
+        const response = await fetch(route('tenant.public.cart.count'));
+        const data = await response.json();
+        cartCount.value = data.count;
+    } catch (error) {
+        console.error('Error fetching cart count:', error);
+    }
+};
+
+const goToCart = () => {
+    router.visit(route('tenant.public.cart.view'));
+};
+
+const rightNavItems: NavItem[] = [];
+
+onMounted(() => {
+    fetchCartCount();
+});
+
+window.addEventListener('cart-updated', () => {
+    fetchCartCount();
+});
 </script>
 
 <template>
@@ -233,6 +245,21 @@ const rightNavItems: NavItem[] = [
                                 </TooltipProvider>
                             </template>
                         </div>
+
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            class="relative h-9 w-9 cursor-pointer"
+                            @click="goToCart"
+                        >
+                            <ShoppingCart class="size-5" />
+                            <span
+                                v-if="cartCount > 0"
+                                class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground"
+                            >
+                                {{ cartCount }}
+                            </span>
+                        </Button>
                     </div>
 
                     <DropdownMenu>

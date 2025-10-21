@@ -18,11 +18,11 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        
+
         if ($user->role === 'admin') {
             return $this->adminDashboard($user);
         }
-        
+
         return $this->customerDashboard($user);
     }
 
@@ -36,6 +36,7 @@ class DashboardController extends Controller
             'total_categories' => Category::count(),
             'total_orders' => Order::count(),
             'total_customers' => User::where('role', 'customer')->count(),
+            'total_revenue' => Order::where('status', 'completed')->sum('total'),
             'recent_orders' => Order::with('user')
                 ->latest()
                 ->take(5)
@@ -53,7 +54,7 @@ class DashboardController extends Controller
                 'totalUsers' => $stats['total_customers'],
                 'totalProducts' => $stats['total_products'],
                 'totalOrders' => $stats['total_orders'],
-                'totalRevenue' => '0.00', // Placeholder - would need actual revenue calculation
+                'totalRevenue' => number_format($stats['total_revenue'], 2),
             ],
             'recentOrders' => $stats['recent_orders'],
             'lowStockProducts' => $stats['low_stock_products'],
@@ -65,23 +66,16 @@ class DashboardController extends Controller
      */
     private function customerDashboard($user)
     {
-        $data = [
-            'recent_orders' => Order::where('user_id', $user->id)
-                ->with('orderItems.product')
-                ->latest()
-                ->take(5)
-                ->get(),
-            'featured_products' => Product::where('is_active', true)
-                ->inStock()
-                ->take(8)
-                ->get(),
-        ];
+        $recentOrders = Order::where('user_id', $user->id)
+            ->with('orderItems.product')
+            ->latest()
+            ->take(5)
+            ->get();
 
         return Inertia::render('Tenant/Dashboard', [
             'tenant' => tenant(),
             'user' => $user,
-            'recentOrders' => $data['recent_orders'],
-            'featuredProducts' => $data['featured_products'],
+            'recentOrders' => $recentOrders,
         ]);
     }
 }

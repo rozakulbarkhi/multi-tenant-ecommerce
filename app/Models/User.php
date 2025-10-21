@@ -77,14 +77,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the cart items for the user.
-     */
-    public function cartItems(): HasMany
-    {
-        return $this->hasMany(CartItem::class);
-    }
-
-    /**
      * Get the orders for the user.
      */
     public function orders(): HasMany

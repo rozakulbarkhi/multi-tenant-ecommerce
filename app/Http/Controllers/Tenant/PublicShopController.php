@@ -13,7 +13,7 @@ use Inertia\Inertia;
 class PublicShopController extends Controller
 {
     /**
-     * Display the public shop with products and categories
+     * Display the shop with products and categories (public and authenticated)
      */
     public function index(Request $request)
     {

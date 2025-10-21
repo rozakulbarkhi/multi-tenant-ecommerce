@@ -6,7 +6,6 @@ use App\Http\Controllers\Tenant\AuthController;
 use App\Http\Controllers\Tenant\RegisterController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\PublicCartController;
-use App\Http\Controllers\Tenant\ShopController;
 use App\Http\Controllers\Tenant\PublicShopController;
 use App\Http\Controllers\Tenant\ProductController;
 use App\Http\Controllers\Tenant\OrderController;
@@ -83,13 +82,6 @@ Route::middleware([
 
         // Customer routes
         Route::middleware('role:customer,admin')->group(function () {
-            // Shop routes
-            Route::get('/shop', [ShopController::class, 'index'])->name('tenant.shop.index');
-            Route::get('/shop/category/{category}', [ShopController::class, 'category'])->name('tenant.shop.category');
-            Route::get('/shop/search', [ShopController::class, 'search'])->name('tenant.shop.search');
-            Route::get('/shop/product/{product}', [ShopController::class, 'show'])->name('tenant.shop.show');
-
-
             // Orders
             Route::get('/orders', [OrderController::class, 'index'])->name('tenant.orders.index');
             Route::get('/orders/{order}', [OrderController::class, 'show'])->name('tenant.orders.show');
